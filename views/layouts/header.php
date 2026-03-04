@@ -27,7 +27,7 @@ $flash = getFlash();
         <nav class="navbar" id="navbar">
             <div class="nav-container">
                 <a href="index.php?page=dashboard" class="nav-brand">
-                    <span class="brand-icon">🧠</span>
+                    <img src="assets/images/moodmatelogo.png" alt="MoodMate" class="brand-logo">
                     <span class="brand-text">MoodMate</span>
                 </a>
                 <div class="nav-links" id="navLinks">

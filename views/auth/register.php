@@ -4,7 +4,7 @@
 <div class="auth-container">
     <div class="auth-card">
         <div class="auth-header">
-            <span class="auth-icon">✨</span>
+            <img src="assets/images/moodmatelogo.png" alt="MoodMate" class="auth-logo">
             <h1>Create Account</h1>
             <p class="auth-subtitle">Start your mood tracking journey today</p>
         </div>

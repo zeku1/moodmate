@@ -3,7 +3,7 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="footer-content">
-            <p>🧠 MoodMate &copy; <?= date('Y') ?> — Your Mental Health Companion</p>
+            <p><img src="assets/images/moodmatelogo.png" alt="MoodMate" style="width:24px;height:24px;vertical-align:middle;margin-right:4px;">MoodMate &copy; <?= date('Y') ?> — Your Mental Health Companion</p>
         </div>
     </footer>
 

@@ -56,8 +56,8 @@ function initMoodTrendChart() {
         {
           label: "Mood Level",
           data: data.map((d) => d.mood_level),
-          borderColor: "#6c63ff",
-          backgroundColor: "rgba(108, 99, 255, 0.1)",
+          borderColor: "#4EADA1",
+          backgroundColor: "rgba(78, 173, 161, 0.1)",
           borderWidth: 3,
           fill: true,
           tension: 0.4,

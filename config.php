@@ -5,6 +5,9 @@
  * Loads .env and establishes PDO database connection.
  */
 
+// Set timezone to match MySQL server
+date_default_timezone_set('Asia/Manila');
+
 // Parse .env file
 $envFile = __DIR__ . '/.env';
 if (file_exists($envFile)) {
