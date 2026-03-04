@@ -96,38 +96,89 @@
 
     <!-- Insights Row -->
     <div class="insights-row">
-        <!-- Mood Heatmap -->
         <section class="card insight-card">
             <div class="card-header">
-                <h2>📅 Mood Heatmap (30 Days)</h2>
+                <h2>📅 Mood Calendar</h2>
             </div>
-            <div class="heatmap-container" id="moodHeatmap">
+            <div class="calendar-container" id="moodCalendar">
                 <?php
                 // Build heatmap data
                 $heatmapData = [];
                 foreach ($monthData as $d) {
-                    $heatmapData[$d['log_date']] = $d['mood_level'];
+                    $heatmapData[$d['log_date']] = (int) $d['mood_level'];
                 }
-                $startDate = new DateTime('-29 days');
-                $endDate   = new DateTime('tomorrow');
-                $interval  = new DateInterval('P1D');
-                $period    = new DatePeriod($startDate, $interval, $endDate);
+
+                // Calendar calculations
+                $firstDay = new DateTime("$calYear-$calMonth-01");
+                $daysInMonth = (int) $firstDay->format('t');
+                $startDow = (int) $firstDay->format('w'); // 0=Sun, 6=Sat
+                $monthName = $firstDay->format('F Y');
+                $today = date('Y-m-d');
+
+                // Prev/Next month links
+                $prevMonth = $calMonth - 1;
+                $prevYear  = $calYear;
+                if ($prevMonth < 1) {
+                    $prevMonth = 12;
+                    $prevYear--;
+                }
+                $nextMonth = $calMonth + 1;
+                $nextYear  = $calYear;
+                if ($nextMonth > 12) {
+                    $nextMonth = 1;
+                    $nextYear++;
+                }
+
+                $isCurrentMonth = ($calYear == (int)date('Y') && $calMonth == (int)date('n'));
                 ?>
-                <div class="heatmap-grid">
-                    <?php foreach ($period as $date):
-                        $dateStr = $date->format('Y-m-d');
-                        $mood = $heatmapData[$dateStr] ?? 0;
-                        $color = $mood > 0 ? moodColor($mood) : 'var(--heatmap-empty)';
-                        $label = $mood > 0 ? moodLabel($mood) : 'No log';
-                    ?>
-                        <div class="heatmap-cell"
-                            style="background-color: <?= $color ?>"
-                            title="<?= $date->format('M d') ?>: <?= $label ?>"
-                            data-date="<?= $dateStr ?>">
-                            <span class="heatmap-day"><?= $date->format('d') ?></span>
-                        </div>
-                    <?php endforeach; ?>
+
+                <!-- Month Navigation -->
+                <div class="calendar-nav">
+                    <a href="index.php?page=dashboard&calMonth=<?= $prevMonth ?>&calYear=<?= $prevYear ?>" class="cal-nav-btn" title="Previous month">‹</a>
+                    <span class="cal-month-label"><?= $monthName ?></span>
+                    <?php if (!$isCurrentMonth): ?>
+                        <a href="index.php?page=dashboard&calMonth=<?= $nextMonth ?>&calYear=<?= $nextYear ?>" class="cal-nav-btn" title="Next month">›</a>
+                    <?php else: ?>
+                        <span class="cal-nav-btn cal-nav-disabled">›</span>
+                    <?php endif; ?>
                 </div>
+
+                <!-- Day-of-week headers -->
+                <div class="calendar-grid">
+                    <div class="cal-dow-header">Sun</div>
+                    <div class="cal-dow-header">Mon</div>
+                    <div class="cal-dow-header">Tue</div>
+                    <div class="cal-dow-header">Wed</div>
+                    <div class="cal-dow-header">Thu</div>
+                    <div class="cal-dow-header">Fri</div>
+                    <div class="cal-dow-header">Sat</div>
+
+                    <!-- Empty cells for days before the 1st -->
+                    <?php for ($i = 0; $i < $startDow; $i++): ?>
+                        <div class="cal-cell cal-empty"></div>
+                    <?php endfor; ?>
+
+                    <!-- Day cells -->
+                    <?php for ($day = 1; $day <= $daysInMonth; $day++):
+                        $dateStr = sprintf('%04d-%02d-%02d', $calYear, $calMonth, $day);
+                        $mood    = $heatmapData[$dateStr] ?? 0;
+                        $color   = $mood > 0 ? moodColor($mood) : 'var(--heatmap-empty)';
+                        $label   = $mood > 0 ? moodLabel($mood) : 'No log';
+                        $isToday = ($dateStr === $today);
+                        $emoji   = $mood > 0 ? moodEmoji($mood) : '';
+                    ?>
+                        <div class="cal-cell <?= $isToday ? 'cal-today' : '' ?> <?= $mood > 0 ? 'cal-has-mood' : '' ?>"
+                            style="background-color: <?= $color ?>"
+                            title="<?= date('M d', strtotime($dateStr)) ?>: <?= $label ?>">
+                            <span class="cal-day-num"><?= $day ?></span>
+                            <?php if ($emoji): ?>
+                                <span class="cal-emoji"><?= $emoji ?></span>
+                            <?php endif; ?>
+                        </div>
+                    <?php endfor; ?>
+                </div>
+
+                <!-- Legend -->
                 <div class="heatmap-legend">
                     <span>😢 Awful</span>
                     <span>😟 Bad</span>

@@ -27,14 +27,30 @@ class DashboardController
         $stmt->execute([$userId]);
         $recentLogs = $stmt->fetchAll();
 
-        // Get 30-day data for heatmap and trend chart
+        // Calendar month for heatmap (supports pagination)
+        $calYear  = isset($_GET['calYear']) ? (int) $_GET['calYear'] : (int) date('Y');
+        $calMonth = isset($_GET['calMonth']) ? (int) $_GET['calMonth'] : (int) date('n');
+        // Clamp values
+        if ($calMonth < 1) {
+            $calMonth = 12;
+            $calYear--;
+        }
+        if ($calMonth > 12) {
+            $calMonth = 1;
+            $calYear++;
+        }
+
+        $calStart = sprintf('%04d-%02d-01', $calYear, $calMonth);
+        $calEnd   = date('Y-m-t', strtotime($calStart)); // last day of month
+
+        // Get mood data for the calendar month
         $stmt = $pdo->prepare("
             SELECT mood_level, intensity, tags, log_date 
             FROM mood_logs 
-            WHERE user_id = ? AND log_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY) 
+            WHERE user_id = ? AND log_date >= ? AND log_date <= ?
             ORDER BY log_date ASC
         ");
-        $stmt->execute([$userId]);
+        $stmt->execute([$userId, $calStart, $calEnd]);
         $monthData = $stmt->fetchAll();
 
         // Tag frequency for word cloud
