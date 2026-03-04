@@ -39,8 +39,7 @@ $flash = getFlash();
                         <a href="index.php?page=dashboard" class="nav-link">🏠 Dashboard</a>
                         <a href="index.php?page=mood/history" class="nav-link">📋 History</a>
                     <?php endif; ?>
-                </div>
-                <div class="nav-right">
+                    <div class="nav-divider"></div>
                     <button class="theme-toggle" id="themeToggle" title="Toggle theme">
                         <span class="theme-icon">🌙</span>
                     </button>
@@ -48,10 +47,10 @@ $flash = getFlash();
                         <span class="nav-username"><?= e(currentUsername() ?? '') ?></span>
                         <a href="index.php?page=logout" class="nav-link logout-link">Logout</a>
                     </div>
-                    <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
-                        <span></span><span></span><span></span>
-                    </button>
                 </div>
+                <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+                    <span></span><span></span><span></span>
+                </button>
             </div>
         </nav>
     <?php endif; ?>
